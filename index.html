@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ms">
 <head>
@@ -274,6 +275,9 @@
     <!-- Bekas untuk hati terapung latar belakang -->
     <div id="bg-hearts-container"></div>
 
+    <!-- Audio lagu MP3 pilihan kau -->
+    <audio id="bg-music" src="lagu.mp3" loop preload="auto"></audio>
+
     <!-- Butang Kawalan Muzik (Terapung di penjuru atas kanan) -->
     <button id="music-toggle-btn" onclick="toggleMusic()" class="fixed top-4 right-4 z-40 flex items-center gap-2 bg-white/80 backdrop-blur-md text-pink-600 px-4 py-2 rounded-full shadow-lg border border-pink-200 hover:bg-pink-50 transition-all text-sm font-semibold active:scale-95">
         <span id="music-icon">🎵</span>
@@ -464,58 +468,58 @@
         // Bunyi efek bila tekan hantar peluk
         function playCutePop() {
             if (!chimeSynth) return;
+        // --- 2. Sistem Audio & Lagu MP3 ---
+        let isMusicPlaying = false;
+        let chimeSynth = null;
+        const bgMusic = document.getElementById('bg-music');
+
+        async function initAudio() {
+            await Tone.start();
+            if (!chimeSynth) {
+                chimeSynth = new Tone.Synth({
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.02, decay: 0.2, sustain: 0.1, release: 0.8 }
+                }).toDestination();
+                chimeSynth.volume.value = -8;
+            }
+        }
+
+        // Bunyi efek bila buka sampul
+        function playOpenSound() {
+            if (!chimeSynth) return;
+            const now = Tone.now();
+            chimeSynth.triggerAttackRelease("C5", "8n", now);
+            chimeSynth.triggerAttackRelease("E5", "8n", now + 0.1);
+            chimeSynth.triggerAttackRelease("G5", "8n", now + 0.2);
+            chimeSynth.triggerAttackRelease("C6", "4n", now + 0.32);
+        }
+
+        // Bunyi efek bila tekan hantar peluk
+        function playCutePop() {
+            if (!chimeSynth) return;
             const now = Tone.now();
             chimeSynth.triggerAttackRelease("G5", "16n", now);
             chimeSynth.triggerAttackRelease("B5", "16n", now + 0.08);
             chimeSynth.triggerAttackRelease("D6", "8n", now + 0.16);
         }
 
-        // Melodi muzik kotak muzik romantik
+        // Mainkan lagu MP3
         function startRomanticSong() {
-            if (isMusicPlaying) return;
-            isMusicPlaying = true;
-            updateMusicButton();
-
-            const chords = [
-                ["F3", "A3", "C4", "F4"],
-                ["C3", "E3", "G3", "C4"],
-                ["D3", "F3", "A3", "D4"],
-                ["A#2", "D3", "F3", "A#3"]
-            ];
-
-            const melody = [
-                "C5", "A4", "G4", "F4",
-                "G4", "A4", "G4", "E4",
-                "F4", "D4", "E4", "F4",
-                "G4", "F4", "D4", "C4"
-            ];
-
-            let step = 0;
-            melodyLoop = new Tone.Loop((time) => {
-                // Mainkan kord setiap 4 ketukan
-                if (step % 4 === 0) {
-                    const chordIndex = Math.floor(step / 4) % chords.length;
-                    pianoSynth.triggerAttackRelease(chords[chordIndex], "2n", time);
-                }
-                // Mainkan not melodi
-                const note = melody[step % melody.length];
-                pianoSynth.triggerAttackRelease(note, "8n", time, 0.7);
-                step++;
-            }, "4n").start(0);
-
-            Tone.Transport.bpm.value = 72;
-            Tone.Transport.start();
+            if (isMusicPlaying || !bgMusic) return;
+            bgMusic.play().then(() => {
+                isMusicPlaying = true;
+                updateMusicButton();
+            }).catch((err) => {
+                console.error("Gagal mainkan lagu.mp3:", err);
+            });
         }
 
         function stopRomanticSong() {
             isMusicPlaying = false;
             updateMusicButton();
-            if (melodyLoop) {
-                melodyLoop.stop();
-                melodyLoop.dispose();
-                melodyLoop = null;
+            if (bgMusic) {
+                bgMusic.pause();
             }
-            Tone.Transport.stop();
         }
 
         async function toggleMusic() {
@@ -655,3 +659,4 @@
     </script>
 </body>
 </html>
+```
